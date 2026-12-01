@@ -14,6 +14,19 @@ export function now() {
 }
 
 /**
+ * Formats a server ISO timestamp as a local time ("14:32:05"), adding the
+ * date when it isn't today. Used for activity-log entries.
+ */
+export function formatTime(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const time = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return date.toDateString() === new Date().toDateString()
+    ? time
+    : `${date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} ${time}`;
+}
+
+/**
  * Reads a value from localStorage and JSON-parses it.
  * If the key doesn't exist or parsing fails, returns `fallback`.
  *

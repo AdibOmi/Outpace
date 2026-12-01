@@ -87,3 +87,53 @@
 .cadence-touch-preview {
   margin-top: 0;
 }
+
+.cadence-toggle {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cadence-toggle .sub {
+  margin: 0;
+}
+
+.cadence-inbox-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cadence-inbox-row .sub {
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
+}
+
+.dot-inline {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.dot-inline.warn {
+  background: var(--warning);
+}
+
+.cadence-reply {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 13px;
+}

@@ -55,3 +55,88 @@
   justify-content: flex-end;
   margin-top: 8px;
 }
+
+/* ── Prospecting ───────────────────────────────────────────────────────────── */
+.prospect-controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.prospect-controls .field {
+  margin-bottom: 0;
+}
+
+.prospect-count input {
+  width: 5rem;
+}
+
+.prospect-criteria {
+  flex: 1;
+  min-width: 220px;
+}
+
+.prospect-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+.prospect-row {
+  display: grid;
+  grid-template-columns: auto 1fr minmax(180px, 240px);
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-2);
+}
+
+.prospect-row.selected {
+  border-color: var(--accent-border);
+}
+
+.prospect-row input[type="checkbox"] {
+  margin-top: 4px;
+}
+
+.prospect-info strong {
+  margin-right: 8px;
+}
+
+.prospect-meta,
+.prospect-why {
+  color: var(--text-secondary);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.prospect-meta a {
+  color: var(--accent-text);
+}
+
+.prospect-why {
+  color: var(--text-muted);
+}
+
+.accounts-source-tag {
+  margin-left: 8px;
+}
+
+.accounts-remove-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+  .prospect-row {
+    grid-template-columns: auto 1fr;
+  }
+
+  .prospect-email {
+    grid-column: 2;
+  }
+}

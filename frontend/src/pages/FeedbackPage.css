@@ -135,3 +135,19 @@
   margin-bottom: 6px;
   color: var(--danger);
 }
+.feedback-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.feedback-filter-active {
+  border-color: var(--accent-border);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.feedback-step-tag {
+  margin-left: 8px;
+}

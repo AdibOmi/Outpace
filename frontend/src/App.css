@@ -1,10 +1,13 @@
 /* ─── App.css ─────────────────────────────────────────────────────────────────
-   Design language: dark navy SaaS dashboard. Deep navy-black base, lighter
-   navy "glass" cards with faint borders, an electric-blue glow bleeding from
-   the sidebar's bottom-left corner. Electric blue is the only interactive
-   color; neon data colors are for data, dots and status only.
-   All colors, radii, fonts and motion are tokens in :root — components never
-   use raw values. Page-specific styles live next to each page.
+   Design language: dark SaaS dashboard, flat (no ambient glows).
+   The palette is built from three colours:
+     main 1 — the dark surfaces (base, sidebar, cards)
+     main 2 — structure and selection: active nav, focus rings, tags, links,
+              the agent's "AI" buttons (--accent-text/-soft/-border/-fade/-ring)
+     accent — used sparingly for the one thing to press or watch: primary
+              buttons, progress, the working agent (--accent / --accent-hover)
+   All colours, radii, fonts and motion are tokens — components never use
+   raw values. Page-specific styles live next to each page.
    ─────────────────────────────────────────────────────────────────────────── */
 
 *,
@@ -15,58 +18,57 @@
   padding: 0;
 }
 
+/* Palette — jet black + royal amethyst, soft ice blue accent */
 :root {
-  /* Surfaces (cool navy, never neutral gray) */
-  --bg-base:        #07090F;
-  --bg-sidebar:     #0A0D16;
-  --bg-surface:     #0F131D;
-  --bg-surface-2:   #141927;
-  --bg-elevated:    #1A2032;
-  --code-bg:        #05070C;
-  --border-subtle:  rgba(148, 163, 200, 0.10);
-  --border-strong:  rgba(148, 163, 200, 0.20);
-
-  /* Card "glass" sheen */
-  --card-gradient:  linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 100%);
-
-  /* Ambient glow */
-  --glow-blue:        radial-gradient(circle at 0% 100%, rgba(30, 107, 255, 0.35) 0%, rgba(30, 107, 255, 0) 60%);
-  --glow-blue-center: radial-gradient(ellipse at 50% 40%, rgba(30, 107, 255, 0.14) 0%, rgba(30, 107, 255, 0) 65%);
+  /* Main 1: jet black surfaces (pure neutral) */
+  --bg-base:        #070707;
+  --bg-sidebar:     #0B0B0B;
+  --bg-surface:     #121212;
+  --bg-surface-2:   #191919;
+  --bg-elevated:    #212121;
+  --code-bg:        #040404;
+  --border-subtle:  rgba(210, 200, 225, 0.10);
+  --border-strong:  rgba(210, 200, 225, 0.20);
+  --card-gradient:  linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 100%);
 
   /* Text */
-  --text-primary:   #F4F6FB;
-  --text-secondary: #A9B1C6;
-  --text-muted:     #7A83A1;  /* spec #6B7390 lightened to pass AA (≈4.9:1 on surface) */
+  --text-primary:   #F5F4F7;
+  --text-secondary: #B3B0BA;
+  --text-muted:     #88848F;
 
-  /* Brand / interactive: electric blue */
-  --accent:         #1E6BFF;
-  --accent-hover:   #3B82FF;
-  --accent-text:    #7FA8FF;  /* blue for text on dark — #1E6BFF alone fails AA as text */
-  --accent-soft:    rgba(30, 107, 255, 0.14);
-  --accent-border:  rgba(30, 107, 255, 0.40);
-  --accent-fade:    linear-gradient(90deg, rgba(30, 107, 255, 0.22), rgba(30, 107, 255, 0.04));
-  --accent-ring:    0 0 0 3px rgba(30, 107, 255, 0.25);
-  --on-accent:      #FFFFFF;
+  /* Main 2: royal amethyst (#7B3FC4; lightened for text) */
+  --accent-text:    #C4A3EE;
+  --accent-soft:    rgba(123, 63, 196, 0.20);
+  --accent-border:  rgba(150, 95, 215, 0.58);
+  --accent-fade:    linear-gradient(90deg, rgba(123, 63, 196, 0.34), rgba(123, 63, 196, 0.05));
+  --accent-ring:    0 0 0 3px rgba(150, 95, 215, 0.40);
 
-  /* Data / categorical palette */
-  --data-cyan:      #22D3EE;
-  --data-mint:      #2EE6A6;
-  --data-violet:    #8B5CF6;
-  --data-pink:      #EC4899;
-  --data-orange:    #F5A524;
-  --data-blue:      #3B82F6;
+  /* Accent: soft ice blue — muted and cool against amethyst; dark text on it */
+  --accent:         #8AA9C1;
+  --accent-hover:   #9DB8CD;
+  --on-accent:      #0A1219;
+
+  /* Data */
+  --data-cyan:      #8DB8D6;
+  --data-mint:      #4ADE80;
+  --data-violet:    #C4A3EE;
+  --data-pink:      #FF6B8B;
+  --data-orange:    #F28C4B;
+  --data-blue:      #9B6FE0;
   --data-track:     rgba(255, 255, 255, 0.06);
-  --data-gradient:  linear-gradient(90deg, #22D3EE 0%, #3B82F6 100%);
+  --data-gradient:  linear-gradient(90deg, #7B3FC4 0%, #8AA9C1 100%);
 
-  /* Semantic */
-  --success:        #34D399;
-  --success-soft:   rgba(52, 211, 153, 0.14);
-  --danger:         #F15B6C;
-  --danger-soft:    rgba(241, 91, 108, 0.14);
-  --danger-border:  rgba(241, 91, 108, 0.40);
-  --warning:        #F5A524;
-  --warning-soft:   rgba(245, 165, 36, 0.14);
+  /* Status */
+  --success:        #4ADE80;
+  --success-soft:   rgba(74, 222, 128, 0.14);
+  --danger:         #FF5C7A;
+  --danger-soft:    rgba(255, 92, 122, 0.14);
+  --danger-border:  rgba(255, 92, 122, 0.40);
+  --warning:        #F28C4B;
+  --warning-soft:   rgba(242, 140, 75, 0.14);
+}
 
+:root {
   /* Shape */
   --radius-xs:   6px;
   --radius-sm:   8px;
@@ -137,7 +139,7 @@ h1, h2, h3, strong {
 }
 
 .sidebar {
-  background: var(--glow-blue), var(--bg-sidebar);
+  background: var(--bg-sidebar);
   border-right: 1px solid var(--border-subtle);
   padding: 20px 12px 16px;
   display: flex;
@@ -428,6 +430,65 @@ h1, h2, h3, strong {
 
 .sidebar-reset-btn:hover {
   color: var(--danger);
+}
+
+.sidebar-footer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Boot + login screens ──────────────────────────────────────────────────── */
+.boot-screen,
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  color: var(--text-secondary);
+  background: var(--bg-base);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login-brand {
+  margin-bottom: 4px;
+}
+
+.login-error {
+  color: var(--danger);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* ── Inline banners ────────────────────────────────────────────────────────── */
+.banner {
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-size: 13px;
+  border: 1px solid var(--border-subtle);
+}
+
+.banner-error {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.banner-ok {
+  background: var(--success-soft);
+  border-color: var(--success);
+  color: var(--success);
 }
 
 /* ── Main column ───────────────────────────────────────────────────────────── */
@@ -987,7 +1048,6 @@ select option {
 .empty-state {
   text-align: center;
   padding: 48px 24px;
-  background: var(--glow-blue-center);
 }
 
 .empty-state h3 {
