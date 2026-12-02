@@ -6,6 +6,10 @@
               the agent's "AI" buttons (--accent-text/-soft/-border/-fade/-ring)
      accent — used sparingly for the one thing to press or watch: primary
               buttons, progress, the working agent (--accent / --accent-hover)
+   The accent also draws thin light streaks (agent strip, page titles, active
+   nav, KPI cards) — hairlines, never blurred glows.
+   Main 2 also tints structure: sidebar labels and icons, card borders and
+   headings, secondary buttons, tags and inputs.
    All colours, radii, fonts and motion are tokens — components never use
    raw values. Page-specific styles live next to each page.
    ─────────────────────────────────────────────────────────────────────────── */
@@ -18,54 +22,65 @@
   padding: 0;
 }
 
-/* Palette — jet black + royal amethyst, soft ice blue accent */
+/* Palette — Obsidian: neutral black + cool steel, electric violet accent */
 :root {
-  /* Main 1: jet black surfaces (pure neutral) */
-  --bg-base:        #070707;
-  --bg-sidebar:     #0B0B0B;
-  --bg-surface:     #121212;
-  --bg-surface-2:   #191919;
-  --bg-elevated:    #212121;
-  --code-bg:        #040404;
-  --border-subtle:  rgba(210, 200, 225, 0.10);
-  --border-strong:  rgba(210, 200, 225, 0.20);
-  --card-gradient:  linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 100%);
+  /* Main 1: neutral black surfaces */
+  --bg-base:        #070708;
+  --bg-sidebar:     #0C0C10;
+  --bg-surface:     #101013;
+  --bg-surface-2:   #17171B;
+  --bg-elevated:    #1E1E23;
+  --code-bg:        #040405;
+  --border-subtle:  rgba(200, 200, 215, 0.09);
+  --border-strong:  rgba(200, 200, 215, 0.18);
+  --card-gradient:  linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0) 100%);
 
-  /* Text */
-  --text-primary:   #F5F4F7;
-  --text-secondary: #B3B0BA;
-  --text-muted:     #88848F;
+  --text-primary:   #F2F2F4;
+  --text-secondary: #ABABB5;
+  --text-muted:     #82828E;
 
-  /* Main 2: royal amethyst (#7B3FC4; lightened for text) */
-  --accent-text:    #C4A3EE;
-  --accent-soft:    rgba(123, 63, 196, 0.20);
-  --accent-border:  rgba(150, 95, 215, 0.58);
-  --accent-fade:    linear-gradient(90deg, rgba(123, 63, 196, 0.34), rgba(123, 63, 196, 0.05));
-  --accent-ring:    0 0 0 3px rgba(150, 95, 215, 0.40);
+  /* Main 2: cool steel (lavender-grey so it reads as a colour, not just grey) */
+  --main2:          #7C849A;
+  --main2-rgb:      124, 132, 154;
+  --accent-text:    #C5CBDA;
+  --accent-soft:    rgba(var(--main2-rgb), 0.20);
+  --accent-border:  rgba(var(--main2-rgb), 0.55);
+  --accent-fade:    linear-gradient(90deg, rgba(var(--main2-rgb), 0.32), rgba(var(--main2-rgb), 0.06));
+  --accent-ring:    0 0 0 3px rgba(var(--main2-rgb), 0.40);
 
-  /* Accent: soft ice blue — muted and cool against amethyst; dark text on it */
-  --accent:         #8AA9C1;
-  --accent-hover:   #9DB8CD;
-  --on-accent:      #0A1219;
+  /* Accent: electric violet */
+  --accent:         #7C5CFF;
+  --accent-hover:   #9277FF;
+  --accent-rgb:     124, 92, 255;
+  --on-accent:      #FFFFFF;
 
-  /* Data */
-  --data-cyan:      #8DB8D6;
-  --data-mint:      #4ADE80;
-  --data-violet:    #C4A3EE;
-  --data-pink:      #FF6B8B;
-  --data-orange:    #F28C4B;
-  --data-blue:      #9B6FE0;
+  --data-cyan:      #C5CBDA;
+  --data-mint:      #3DD6A0;
+  --data-violet:    #8DB8D6;
+  --data-pink:      #F15B6C;
+  --data-orange:    #F5B84A;
+  --data-blue:      #8C94A5;
   --data-track:     rgba(255, 255, 255, 0.06);
-  --data-gradient:  linear-gradient(90deg, #7B3FC4 0%, #8AA9C1 100%);
 
   /* Status */
-  --success:        #4ADE80;
-  --success-soft:   rgba(74, 222, 128, 0.14);
-  --danger:         #FF5C7A;
-  --danger-soft:    rgba(255, 92, 122, 0.14);
-  --danger-border:  rgba(255, 92, 122, 0.40);
-  --warning:        #F28C4B;
-  --warning-soft:   rgba(242, 140, 75, 0.14);
+  --success:        #3DD6A0;
+  --success-soft:   rgba(61, 214, 160, 0.14);
+  --danger:         #F15B6C;
+  --danger-soft:    rgba(241, 91, 108, 0.14);
+  --danger-border:  rgba(241, 91, 108, 0.40);
+  --warning:        #F5B84A;
+  --warning-soft:   rgba(245, 184, 74, 0.14);
+}
+
+/* Derived accent decoration.
+   The accent appears as thin light streaks (like motion trails), not as
+   blurred glows: a hairline that fades in from the main 2 colour. */
+:root {
+  --data-gradient:   linear-gradient(90deg, var(--main2) 0%, var(--accent) 100%);
+  --streak:          linear-gradient(90deg, transparent 0%, var(--main2) 35%, var(--accent) 70%, transparent 100%);
+  --streak-short:    linear-gradient(90deg, var(--accent) 0%, rgba(var(--accent-rgb), 0) 100%);
+  --streak-vertical: linear-gradient(180deg, rgba(var(--accent-rgb), 0) 0%, var(--accent) 50%, rgba(var(--accent-rgb), 0) 100%);
+  --accent-tint:     rgba(var(--accent-rgb), 0.12);
 }
 
 :root {
@@ -1164,4 +1179,139 @@ select option {
   .grid-2 {
     grid-template-columns: 1fr;
   }
+}
+
+/* ── Main 2 presence — the secondary colour on structure, not just selection ── */
+.sidebar {
+  border-right-color: rgba(var(--main2-rgb), 0.28);
+}
+
+.sidebar-label {
+  color: var(--main2);
+}
+
+.step-icon {
+  color: var(--main2);
+}
+
+.card,
+.stat-card {
+  border-color: rgba(var(--main2-rgb), 0.22);
+}
+
+.card h3 {
+  color: var(--accent-text);
+}
+
+.stat-card .lbl {
+  color: var(--main2);
+}
+
+.agent-strip {
+  background: linear-gradient(rgba(var(--main2-rgb), 0.06), rgba(var(--main2-rgb), 0.06)), var(--bg-base);
+}
+
+.btn-secondary {
+  background: var(--accent-soft);
+  border-color: rgba(var(--main2-rgb), 0.45);
+  color: var(--accent-text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(var(--main2-rgb), 0.30);
+  color: var(--text-primary);
+}
+
+.tag {
+  background: rgba(var(--main2-rgb), 0.16);
+  color: var(--accent-text);
+}
+
+textarea,
+input[type=text],
+input[type=email],
+input[type=number],
+input[type=password],
+select {
+  border-color: rgba(var(--main2-rgb), 0.30);
+}
+
+textarea:hover,
+input:hover,
+select:hover {
+  border-color: rgba(var(--main2-rgb), 0.55);
+}
+
+textarea:focus,
+input:focus,
+select:focus {
+  border-color: var(--main2);
+}
+
+/* ── Accent streaks — thin light trails in the accent colour ─────────────── */
+.agent-strip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--streak);
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  opacity: 0.55;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.agent-strip.working::after {
+  opacity: 1;
+  animation: streak-run 2.4s linear infinite;
+}
+
+@keyframes streak-run {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+
+.page-header h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--streak-short);
+}
+
+.step-link.active {
+  position: relative;
+}
+
+.step-link.active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--streak-vertical);
+}
+
+.stat-card,
+.login-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before,
+.login-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: var(--streak);
+  opacity: 0.8;
 }

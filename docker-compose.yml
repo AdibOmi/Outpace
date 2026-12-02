@@ -1,0 +1,36 @@
+# Full stack: Outpace + PostgreSQL.
+#   1. cp backend/.env.example backend/.env   and fill it in (APP_PASSWORD at minimum)
+#   2. docker compose up -d --build
+#   3. open http://localhost:8000
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${OUTPACE_PORT:-8000}:8000"
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://outpace:${POSTGRES_PASSWORD:-outpace}@db:5432/outpace
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: outpace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-outpace}
+      POSTGRES_DB: outpace
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U outpace -d outpace"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

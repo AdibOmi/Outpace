@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/__pycache__
+**/*.pyc
+backend/venv
+backend/.env
+backend/*.db*
+backend/tests
+backend/.pytest_cache
+frontend/dist
+graphify-out
+screenshots
+*.pdf
+.claude

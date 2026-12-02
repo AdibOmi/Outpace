@@ -29,130 +29,130 @@ Outpace closes that gap. A sales rep provides their existing playbook — a targ
 
 ## Roadmap: Three Development Phases
 
-**Phase 1 — Guided Execution (foundation)**
-Agents are given the rep's research guide and outreach guide. They research a sample list of target accounts, connect each account's needs to what the rep is selling, draft outbound emails following the rep's tested template, and send them automatically.
+**Phase 1 — Guided Execution ✅ done**
+Agents are given the rep's research guide and outreach guide. They research target accounts, connect each account's needs to what the rep is selling, draft outbound emails following the rep's tested template, and send them.
 
-**Phase 2 — Feedback-Driven Iteration (current phase)**
-Agents incorporate the rep's feedback to tweak email drafts over time, autonomously research new accounts added to the target list (not just the original sample), send to those accounts automatically, and run outreach on a defined multi-touch follow-up cadence rather than one-off sends.
+**Phase 2 — Feedback-Driven Iteration ✅ done**
+Rep feedback (ratings + notes) shapes every new draft, new accounts added at any time are researched and contacted automatically, and outreach runs on a multi-touch follow-up cadence that a server-side scheduler sends on its own and stops as soon as a prospect replies.
 
-**Phase 3 — Full Autonomous Campaign (planned)**
-Agents combine everything learned about research and drafting with prospecting itself — finding the right people, not just working an existing list. This phase orchestrates multiple tools: Claude for research documents, Gemini for polishing email copy, LinkedIn Sales Navigator for people search, and Apollo for contact discovery and fit-scoring — running a full outbound campaign end to end with minimal human input.
+**Phase 3 — Full Autonomous Campaign 🚧 started**
+- ✅ **AI prospecting** — the agent searches the web for real companies that match the ICP (and a public contact where available), and the rep picks which to add.
+- ✅ **Multi-model routing** — research, writing and an optional polishing pass can each use a different model (e.g. Claude for research, Gemini for polishing).
+- ⏳ **Contact-data providers** — Apollo's people search requires a paid plan, so it's the next integration once paid keys are in place. LinkedIn Sales Navigator has no public API (partner program only), so it can't be integrated directly.
 
 ## Current Status
 
-Actively building **Phase 2**.
-
-- Core pipeline (research → draft → send → cadence) is implemented and running end to end.
-- The feedback loop is in place: rep-reviewed edits to past email drafts are used to refine how agents write future ones.
-- New-account research and automatic outreach to accounts outside the original sample list is working.
-- Outreach cadence (scheduled follow-ups, not just first-touch emails) is implemented.
-- Real API keys and live account data are being finalized — the current build has been validated against sample/dummy data while integration work is completed.
+Phases 1 and 2 are complete and the app is deployable (Docker, Postgres, login). Everything runs on free tiers: Gemini's free API key for AI and web search, Gmail or SendGrid's free plan (100 emails/day) for sending.
 
 ## Key Features
 
-- Research automation grounded in a real, human-validated research guideline rather than generic prospecting logic
-- Email drafting that mirrors a proven template and voice, not a generic AI-sounding pitch
-- A genuine feedback loop, so output quality improves over time instead of staying static
-- Multi-touch cadence automation for follow-ups, not just a single send
-- Modular design intended to plug in additional tools (Claude, Gemini, Sales Navigator, Apollo) as it grows toward Phase 3
-- Built so the underlying playbook is configurable — the same agent pipeline can run a different rep's target profile, research guideline, and template without rebuilding the system
+- Research grounded in the rep's own research guide, using live web search
+- Emails that follow the rep's template and voice, not a generic AI pitch
+- A real feedback loop: the last 10 reviews feed every new draft
+- Follow-up cadence (e.g. +3, +7, +14 days) sent automatically by the server, threaded under the first email
+- **Reply and bounce detection**: the inbox is checked over IMAP, and a reply or bounce stops that prospect's follow-ups
+- Campaigns keep running when the browser is closed: the pipeline is a background job on the server
+- AI prospecting to find new accounts that match the ICP
+- Three delivery modes: simulate, test inbox, and live
+- CSV import/export, multiple campaigns, password login
+- The playbook is configurable, so the same pipeline can run any rep's methodology
 
 ## Tech Stack
 
-- **Backend:** Python
-- **API layer:** FastAPI
-- **Frontend:** React (Vite)
-- **Database:** PostgreSQL
-- **Data import/export:** CSV (account lists in, activity/results out)
-- **Agent orchestration:** Custom orchestration in the FastAPI backend (direct Python function calls); revisit LangChain/CrewAI only if agent complexity grows in Phase 3
-- **LLM provider(s):** Anthropic Claude
-- **Email sending:** SendGrid — a cold outreach tool sends at higher volume than personal SMTP allows, and needs deliverability and open/bounce tracking, both of which a personal Gmail/SMTP setup handles poorly
-- **Research method:** Claude's native web search tool — since the LLM provider is already Claude, this avoids standing up and paying for a separate search API (SerpAPI, Bing) just for research
-- **Cadence/scheduling:** APScheduler — an in-process Python scheduler that needs no extra infrastructure; simple to run follow-up jobs at the current scale, with room to move to Celery + Redis later if volume demands it
+- **Backend:** Python 3.12+, FastAPI, SQLAlchemy
+- **Database:** PostgreSQL in production; SQLite (zero setup) locally
+- **Frontend:** React 19 (Vite), served by FastAPI in production
+- **LLM providers:** Google Gemini (free tier) or Anthropic Claude, with per-role routing
+- **Research and prospecting:** the provider's native web search (Gemini Google Search grounding / Claude web search tool)
+- **Email sending:** Gmail SMTP, or SendGrid's SMTP relay (switch with `EMAIL_PROVIDER`)
+- **Reply detection:** IMAP polling of the outreach inbox; SendGrid Event Webhook for bounces
+- **Scheduling:** APScheduler, running in-process (follow-ups every 15 min, inbox every 10 min)
+- **Auth:** single-user password with a signed, HTTP-only session cookie
+- **Deployment:** one Docker image plus Postgres (docker-compose / Render blueprint)
 
 ## Architecture
 
 ```
-                     ┌───────────────────────┐
-                     │   React Dashboard     │
-                     │ (upload lists, review │
-                     │  drafts, give feedback)│
-                     └──────────┬────────────┘
-                                │  REST calls
-                                v
-                     ┌───────────────────────┐
-                     │    FastAPI Backend    │
-                     │     (REST API)        │
-                     └──────────┬────────────┘
-                                │
-        ┌───────────────────────┼───────────────────────┐
-        v                       v                       v
-[ Research Agent ]      [ Drafting Agent ]      [ APScheduler Cadence ]
-  Claude + Claude          Claude + Email               triggers follow-up
-  web search tool          Template + rep               sends on schedule
-        │                  feedback loop
-        │                        │
-        └──────────────> [ Send Agent ] ───> Outbound Email (SendGrid)
-                                │
-                                v
-                       ┌────────────────┐
-                       │  PostgreSQL    │
-                       │ (accounts,     │
-                       │  drafts, logs, │
-                       │  feedback)     │
-                       └────────────────┘
+  React dashboard ──REST (/api, session cookie)──▶ FastAPI
+                                                     │
+            ┌──────────────────────┬─────────────────┼──────────────────┐
+            ▼                      ▼                 ▼                  ▼
+   Campaign job (thread)   APScheduler        Prospecting         SendGrid webhook
+   research → draft →      • due follow-ups   (AI web search)     (bounces)
+   polish → send →         • inbox check (IMAP)
+   schedule follow-up            │
+            │                    ▼
+            └────────▶ PostgreSQL: campaigns · accounts · messages (+ ratings) · activity
+                             │
+                             ▼
+                 Gmail SMTP / SendGrid ──▶ prospect inbox ──reply──▶ IMAP ──▶ cadence stops
 ```
 
-## Setup & Installation
+| Module (`backend/`) | Responsibility |
+|---|---|
+| `main.py` | App wiring, auth routes, status, SendGrid webhook, serves the built frontend |
+| `api.py` | REST API for campaigns, accounts, messages, jobs, prospecting, export |
+| `jobs.py` | Background campaign and follow-up jobs; delivery modes |
+| `agent.py` | Prompts plus research, draft, follow-up and polish (with demo fallback) |
+| `llm.py` | Gemini/Claude behind one interface, role routing, rate-limit retries |
+| `scheduler.py` | APScheduler ticks |
+| `inbox.py` | IMAP reply and bounce matching |
+| `prospecting.py` | Phase 3 account discovery |
+| `models.py`, `db.py`, `settings.py`, `auth.py` | Data, config, login |
+
+## Run locally
 
 ```bash
-# Clone the repo
 git clone https://github.com/AdibOmi/Outpace.git
 cd Outpace
 
-# --- Backend ---
+# Backend
 cd backend
 python -m venv venv
-
-# activate the venv
 source venv/bin/activate       # macOS/Linux
 venv\Scripts\Activate.ps1      # Windows PowerShell
+pip install -r requirements-dev.txt
+cp .env.example .env           # every setting is documented in this file
+uvicorn main:app --reload      # http://localhost:8000
 
-pip install -r requirements.txt
-
-# create backend/.env from the example, then fill in your keys
-cp .env.example .env
-#   LLM_PROVIDER    — "gemini" (free key: https://aistudio.google.com/apikey) or "claude" (paid)
-#   GEMINI_API_KEY or ANTHROPIC_API_KEY — without either, demo data is used
-#   SMTP_USER / SMTP_APP_PASSWORD — Gmail address + App Password, required for test/live sending
-
-# run the API
-uvicorn main:app --reload
-
-# --- Frontend --- (in a separate terminal)
-cd ../frontend
+# Frontend (second terminal)
+cd frontend
 npm install
-npm run dev
+npm run dev                    # http://localhost:5173 (proxies /api to :8000)
 ```
 
-Data (accounts, drafts, feedback) is currently persisted in the browser's `localStorage` — no database setup is required to run the app today. PostgreSQL is planned for when persistence needs to move server-side (see Roadmap); once that lands, this section will grow a database-setup and migration step.
+Locally no setup beyond that is required: data goes to `backend/outpace.db` (SQLite). With no AI key the agent uses demo output, and with delivery mode **Simulate** nothing is sent. On first launch, campaigns saved in the browser by older versions are imported automatically.
+
+**Tests:** `cd backend && pytest` (the backend suite runs in demo mode with a throwaway DB) · `cd frontend && npm run lint && npm run build`
+
+## Deployment
+
+The whole app is one container: FastAPI serves the API and the built React app. **Run exactly one instance with one worker**, because the scheduler and background jobs live in that process. **Use an always-on plan**: a server that sleeps (free tiers on Render, etc.) can't send follow-ups on time.
+
+**Required in production:** `APP_PASSWORD`, `SESSION_SECRET` (long random string) and `DATABASE_URL` (Postgres). Optional but recommended: `GEMINI_API_KEY`, the email settings, and IMAP for reply detection. See [backend/.env.example](backend/.env.example).
+
+### Any server with Docker (VPS, home server, Railway, Fly…)
+
+```bash
+cp backend/.env.example backend/.env   # set APP_PASSWORD, SESSION_SECRET, keys
+docker compose up -d --build           # app + Postgres → http://localhost:8000
+```
+
+Put it behind HTTPS (Caddy, nginx, or the platform's proxy) and set `COOKIE_SECURE=true`. On Railway or Fly, deploy the `Dockerfile`, attach a Postgres database, and set the same variables.
+
+### Render
+
+`render.yaml` is a Blueprint: **New → Blueprint →** choose the repo. It creates the web service (Docker, Starter plan) and a Postgres database, and generates `SESSION_SECRET`. Fill in `APP_PASSWORD`, `GEMINI_API_KEY` and the SMTP settings when prompted.
+
+### Email setup
+
+- **Gmail:** create an [App Password](https://myaccount.google.com/apppasswords) and set `SMTP_USER` / `SMTP_APP_PASSWORD`. Enable IMAP in Gmail settings for reply detection; the same credentials are reused. Gmail caps sending at roughly 500/day.
+- **SendGrid (free, 100/day):** set `SENDGRID_API_KEY` and `EMAIL_FROM` (a verified sender). Replies go to `EMAIL_REPLY_TO`, which should be the IMAP inbox. For bounce tracking, add an Event Webhook pointing at `https://<host>/api/webhooks/sendgrid?token=<SENDGRID_WEBHOOK_TOKEN>`.
 
 ## Usage
 
-With both servers running, open http://localhost:5173. The sidebar's **System** panel shows which AI provider and email account are configured.
-
-1. **Playbook setup** — enter your service, ICP, signature, research guide, outreach guide and (optionally) templates. Pick an **email delivery** mode:
-   - *Simulate* (default) — nothing is sent.
-   - *Test* — every email goes to the test inbox you enter, with the subject prefixed `[TEST → prospect@address]`.
-   - *Live* — emails go to each account's real address.
-2. **Account list** — paste CSV or add accounts manually.
-3. **Run campaign** — for each pending account the agent researches it with web search (Google Search for Gemini, Claude's web search tool for Claude), drafts an email, and sends it via the selected delivery mode. Failed accounts can be requeued with **Retry failed**.
-4. **Review & feedback** — rate drafts and leave notes; the last 10 reviews are fed into future drafting prompts.
-5. **Follow-up cadence** — set the day offsets (e.g. `3, 7, 14`), then run due follow-ups. Follow-ups are threaded under the initial email. Use **Simulate days passing** to test without waiting.
-
-If the backend is offline, or has no AI key, research and drafts fall back to locally generated demo data. Real API errors (e.g. an invalid key) are shown in the run log.
-
-## Roadmap / What's Next
-
-- Finish wiring in real API keys and live account data to replace sample/dummy data
-- Begin Phase 3 groundwork: prospecting integrations (Sales Navigator, Apollo) and multi-model routing (Claude for research, Gemini for polishing)
+1. **Brief the agent:** service, ICP, signature, research guide, outreach guide, optional templates, and the delivery mode (*Simulate*, *Test*: everything goes to your test inbox, or *Live*).
+2. **Add accounts:** paste CSV, add manually, or **Find prospects with AI**.
+3. **Run outreach:** the server researches, drafts and sends to every pending account. You can close the tab, and **Retry failed** requeues errors.
+4. **Review drafts:** rate emails (first touches and follow-ups) and leave notes. The last 10 reviews shape future drafts.
+5. **Follow-ups:** set the cadence (e.g. `3, 7, 14`). Due follow-ups are sent automatically (toggle per campaign), threaded under the first email, and stop when the prospect replies, bounces, or is marked replied/won/lost. **Simulate days passing** makes follow-ups due for testing.

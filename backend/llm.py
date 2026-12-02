@@ -3,12 +3,16 @@
 The provider comes from LLM_PROVIDER ("claude" or "gemini"). If that isn't
 set, whichever of ANTHROPIC_API_KEY / GEMINI_API_KEY is present is used,
 preferring Claude.
+
+Multi-model routing: each agent role can use its own provider —
+RESEARCH_PROVIDER, WRITING_PROVIDER and POLISH_PROVIDER override
+LLM_PROVIDER for that role (e.g. Claude for research, Gemini for polishing).
+POLISH_PROVIDER is opt-in: with it unset, drafts are not polished.
 """
 import os
+import time
 
-from dotenv import load_dotenv
-
-load_dotenv()
+import settings  # noqa: F401  (loads backend/.env)
 
 CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
@@ -30,9 +34,24 @@ class LLMError(Exception):
         self.detail = detail
 
 
-def provider() -> str | None:
+ROLES = ("research", "writing", "polish")
+_KEYS = {"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}
+
+
+def _configured(name: str | None) -> bool:
+    return bool(name and os.getenv(_KEYS[name]))
+
+
+def provider(role: str | None = None) -> str | None:
+    """The provider for `role`, falling back to LLM_PROVIDER, then any key."""
+    if role:
+        chosen = os.getenv(f"{role.upper()}_PROVIDER", "").strip().lower()
+        if chosen in _KEYS and _configured(chosen):
+            return chosen
+        if role == "polish":
+            return None
     chosen = os.getenv("LLM_PROVIDER", "").strip().lower()
-    if chosen in ("claude", "gemini"):
+    if chosen in _KEYS:
         return chosen
     if os.getenv("ANTHROPIC_API_KEY"):
         return "claude"
@@ -41,24 +60,55 @@ def provider() -> str | None:
     return None
 
 
+def _model(name: str | None) -> str | None:
+    return {"claude": CLAUDE_MODEL, "gemini": GEMINI_MODEL}.get(name)
+
+
 def status() -> dict:
     name = provider()
-    key = {"claude": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}.get(name)
     return {
         "provider": name,
-        "configured": bool(key and os.getenv(key)),
-        "model": {"claude": CLAUDE_MODEL, "gemini": GEMINI_MODEL}.get(name),
+        "configured": _configured(name),
+        "model": _model(name),
+        "routing": {
+            role: {"provider": provider(role), "model": _model(provider(role))} for role in ROLES
+        },
     }
 
 
-def generate(system_prompt: str, user_prompt: str, web_search: bool = False) -> str:
-    """Returns the model's text reply. Raises LLMError (503 if unconfigured)."""
-    name = provider()
+def is_configured(role: str | None = None) -> bool:
+    return _configured(provider(role))
+
+
+def generate(system_prompt: str, user_prompt: str, web_search: bool = False, role: str | None = None) -> str:
+    """Returns the model's text reply. Raises LLMError (503 if unconfigured).
+
+    Rate limits (429) and transient overloads (500/502/503/529) are retried with
+    backoff — free-tier keys hit per-minute limits during a campaign run.
+    """
+    for attempt in range(RETRIES + 1):
+        try:
+            return _generate_once(system_prompt, user_prompt, web_search, role)
+        except LLMError as e:
+            retryable = e.status in RETRYABLE and not str(e.detail).startswith("No AI provider")
+            if not retryable or attempt == RETRIES:
+                raise
+            time.sleep(BACKOFF_SECONDS[attempt])
+    raise AssertionError("unreachable")
+
+
+RETRIES = 3
+BACKOFF_SECONDS = (5, 15, 40)
+RETRYABLE = {429, 500, 502, 503, 529}
+
+
+def _generate_once(system_prompt: str, user_prompt: str, web_search: bool, role: str | None) -> str:
+    name = provider(role)
     if name == "claude":
         return _claude(system_prompt, user_prompt, web_search)
     if name == "gemini":
         return _gemini(system_prompt, user_prompt, web_search)
-    raise LLMError(503, "No AI provider configured — set GEMINI_API_KEY or ANTHROPIC_API_KEY in backend/.env")
+    raise LLMError(503, "No AI provider configured — set GEMINI_API_KEY or ANTHROPIC_API_KEY")
 
 
 # ── Claude ───────────────────────────────────────────────────────────────────

@@ -62,3 +62,9 @@ htmlcov/
 # ======================
 *.tmp
 *.bak
+# ======================
+# Local database
+# ======================
+backend/*.db
+backend/*.db-shm
+backend/*.db-wal

@@ -1,95 +1,95 @@
-# Graph Report - Outpace  (2026-11-09)
+# Graph Report - Outpace  (2026-12-02)
 
 ## Corpus Check
-- 64 files · ~124,572 words
+- 55 files · ~79,381 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 408 nodes · 569 edges · 32 communities (28 shown, 4 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.5)
+- 570 nodes · 1065 edges · 30 communities (26 shown, 4 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 69 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `39e8a8da`
+- Built from commit: `274143ae`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - server.cjs
-- frontend/src/App.jsx
+- App.jsx
 - devDependencies
 - llm.py
-- Outpace-remove-claude-1784783014/frontend/src/pages/CadencePage.jsx
+- api.py
 - Codebase Design
 - helper.js
-- backend/main.py
+- main.py
 - stop-server.sh
-- Outpace-remove-claude-1784783014/backend/main.py
+- jobs.py
 - dependencies
 - start-server.sh
+- agent.py
+- test_api.py
 - Visual Companion Guide
 - HTML Report Format
-- devDependencies
+- conftest.py
+- test_inbox.py
 - Writing Plans
-- Outpace — Agentic SDR
 - Outpace — Agentic SDR
 - Brainstorming Ideas Into Designs
 - Frontend Design
 - React + Vite
-- React + Vite
-- dependencies
 - CLAUDE.md
 - spec-document-reviewer-prompt.md
 - plan-document-reviewer-prompt.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `handleRequest()` - 14 edges
-2. `Visual Companion Guide` - 12 edges
-3. `Writing Plans` - 11 edges
-4. `Outpace — Agentic SDR` - 11 edges
-5. `Outpace — Agentic SDR` - 11 edges
-6. `startServer()` - 10 edges
-7. `CadencePage()` - 10 edges
-8. `CadencePage()` - 9 edges
-9. `handleUpgrade()` - 8 edges
-10. `RunPage()` - 8 edges
+1. `Message` - 27 edges
+2. `utcnow()` - 23 edges
+3. `session_scope()` - 23 edges
+4. `Account` - 22 edges
+5. `Activity` - 21 edges
+6. `Campaign` - 20 edges
+7. `_campaign()` - 17 edges
+8. `handleRequest()` - 14 edges
+9. `Meta` - 13 edges
+10. `iso()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `App()` --calls--> `loadFromStorage()`  [EXTRACTED]
-  Outpace-remove-claude-1784783014/frontend/src/App.jsx → Outpace-remove-claude-1784783014/frontend/src/utils/helpers.js
-- `App()` --calls--> `saveToStorage()`  [EXTRACTED]
-  Outpace-remove-claude-1784783014/frontend/src/App.jsx → Outpace-remove-claude-1784783014/frontend/src/utils/helpers.js
-- `CadencePage()` --calls--> `computeNextFollowUpDate()`  [EXTRACTED]
-  Outpace-remove-claude-1784783014/frontend/src/pages/CadencePage.jsx → Outpace-remove-claude-1784783014/frontend/src/utils/cadence.js
-- `CadencePage()` --calls--> `isFollowUpDue()`  [EXTRACTED]
-  Outpace-remove-claude-1784783014/frontend/src/pages/CadencePage.jsx → Outpace-remove-claude-1784783014/frontend/src/utils/cadence.js
-- `CadencePage()` --calls--> `parseCadenceSteps()`  [EXTRACTED]
-  Outpace-remove-claude-1784783014/frontend/src/pages/CadencePage.jsx → Outpace-remove-claude-1784783014/frontend/src/utils/cadence.js
+- `_SyncThread` --uses--> `Base`  [INFERRED]
+  backend/tests/conftest.py → backend/db.py
+- `JobBusy` --uses--> `EmailNotConfigured`  [INFERRED]
+  backend/jobs.py → backend/email_sender.py
+- `campaign_detail()` --calls--> `utcnow()`  [EXTRACTED]
+  backend/api.py → backend/db.py
+- `add_accounts()` --calls--> `utcnow()`  [EXTRACTED]
+  backend/api.py → backend/db.py
+- `CampaignCreate` --uses--> `Account`  [INFERRED]
+  backend/api.py → backend/models.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (32 total, 4 thin omitted)
+## Communities (30 total, 4 thin omitted)
 
 ### Community 0 - "server.cjs"
 Cohesion: 0.06
 Nodes (56): bootstrapPage(), brandMarkup(), broadcast(), browserLauncherForPlatform(), chmodOwnerOnly(), clients, companionUrl(), computeAcceptKey() (+48 more)
 
-### Community 1 - "frontend/src/App.jsx"
-Cohesion: 0.10
-Nodes (33): App(), ChevronRight(), CometLogo(), NAV_PATHS, NavIcon(), Sparkle(), AccountsPage(), CadencePage() (+25 more)
+### Community 1 - "App.jsx"
+Cohesion: 0.07
+Nodes (36): App(), Workspace(), ChevronRight(), CometLogo(), NAV_PATHS, NavIcon(), Sparkle(), AccountsPage() (+28 more)
 
 ### Community 2 - "devDependencies"
 Cohesion: 0.06
-Nodes (33): dependencies, react, react-dom, devDependencies, eslint, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-react-refresh (+25 more)
+Nodes (33): eslint, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-react-refresh, dependencies, react, react-dom, devDependencies (+25 more)
 
 ### Community 3 - "llm.py"
-Cohesion: 0.26
-Nodes (11): _claude(), _finish_reason(), _gemini(), generate(), LLMError, provider(), Text generation behind one interface, backed by Claude or Gemini. The provider…, A provider call failed. `status` is the HTTP status to return. (+3 more)
+Cohesion: 0.11
+Nodes (20): _claude(), _configured(), _finish_reason(), _gemini(), generate(), _generate_once(), is_configured(), LLMError (+12 more)
 
-### Community 4 - "Outpace-remove-claude-1784783014/frontend/src/pages/CadencePage.jsx"
-Cohesion: 0.13
-Nodes (23): App(), AccountsPage(), CadencePage(), STATE_LABELS, STATE_OPTIONS, STATE_TAG_CLASS, FeedbackPage(), RunPage() (+15 more)
+### Community 4 - "api.py"
+Cohesion: 0.05
+Nodes (94): _account(), AccountPatch, AccountsIn, add_accounts(), _campaign(), campaign_detail(), CampaignCreate, CampaignPatch (+86 more)
 
 ### Community 5 - "Codebase Design"
 Cohesion: 0.09
@@ -99,21 +99,29 @@ Nodes (21): 1. In-process, 2. Local-substitutable, 3. Remote but owned (Ports & 
 Cohesion: 0.42
 Nodes (7): connect(), nextReconnectDelay(), reloadAfterRecovery(), sessionKey(), setStatus(), showTombstone(), websocketUrl()
 
-### Community 7 - "backend/main.py"
-Cohesion: 0.21
-Nodes (12): Send a plain-text email via SMTP (Gmail by default). Returns the Message-ID.…, send_email(), EmailRequest, generate(), GenerateRequest, home(), BaseModel, get (+4 more)
+### Community 7 - "main.py"
+Cohesion: 0.07
+Nodes (37): check_password(), clear_cookie(), enabled(), is_authenticated(), make_token(), Request, Response, Single-user login: one password (APP_PASSWORD), a signed session cookie. With… (+29 more)
 
 ### Community 8 - "stop-server.sh"
 Cohesion: 0.43
 Nodes (4): command_has_server_id(), is_brainstorm_server(), mark_stopped(), stop-server.sh script
 
-### Community 9 - "Outpace-remove-claude-1784783014/backend/main.py"
-Cohesion: 0.33
-Nodes (6): call_claude(), ClaudeRequest, home(), BaseModel, get, post
+### Community 9 - "jobs.py"
+Cohesion: 0.11
+Nodes (41): Naive UTC — stored identically by SQLite and Postgres., For background jobs: commits on success, rolls back on error., session_scope(), utcnow(), build_message(), _credentials(), EmailNotConfigured, is_configured() (+33 more)
 
 ### Community 10 - "dependencies"
 Cohesion: 0.50
-Nodes (3): dependencies, lucide-react, lucide-react
+Nodes (3): lucide-react, dependencies, lucide-react
+
+### Community 14 - "agent.py"
+Cohesion: 0.19
+Nodes (22): _account_block(), _demo_email(), _demo_followup(), _demo_research(), draft_email(), draft_followup(), _email_from(), _email_system() (+14 more)
+
+### Community 15 - "test_api.py"
+Cohesion: 0.19
+Nodes (12): detail(), make_all_due(), test_csv_import_handles_quotes_dedupes_and_rejects_bad_rows(), test_feedback_is_saved_and_fed_into_later_drafts(), test_followups_run_when_due_then_complete_cadence(), test_legacy_import(), test_marking_replied_stops_followups_and_reactivate_reschedules(), test_run_researches_drafts_sends_and_schedules() (+4 more)
 
 ### Community 16 - "Visual Companion Guide"
 Cohesion: 0.10
@@ -123,21 +131,21 @@ Nodes (19): Browser Events Format, Cards (visual designs), Cleaning Up, CSS Clas
 Cohesion: 0.10
 Nodes (18): Call-graph collapse, Candidate card, Cross-section (good for layered shallowness), Diagram patterns, Hand-built boxes-and-arrows (when Mermaid's layout fights you), Header, HTML Report Format, Mass diagram (good for "interface as wide as implementation") (+10 more)
 
-### Community 18 - "devDependencies"
-Cohesion: 0.06
-Nodes (33): dependencies, react, react-dom, devDependencies, eslint, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-react-refresh (+25 more)
+### Community 18 - "conftest.py"
+Cohesion: 0.28
+Nodes (6): campaign(), client(), fresh_db(), Test setup: a throwaway SQLite DB, no AI/email/IMAP credentials (demo mode), no…, _SyncThread, fixture
+
+### Community 19 - "test_inbox.py"
+Cohesion: 0.60
+Nodes (5): _msg(), test_bounce_matches_quoted_message_id(), test_threaded_reply_matches_by_in_reply_to(), test_unrelated_mail_is_ignored(), test_unthreaded_reply_matches_by_sender()
 
 ### Community 20 - "Writing Plans"
 Cohesion: 0.17
 Nodes (11): Bite-Sized Task Granularity, Execution Handoff, File Structure, No Placeholders, Overview, Plan Document Header, Scope Check, Self-Review (+3 more)
 
-### Community 21 - "Outpace — Agentic SDR"
-Cohesion: 0.17
-Nodes (11): Architecture, Current Status, Demo / Screenshots, Key Features, Outpace — Agentic SDR, Overview, Roadmap: Three Development Phases, Roadmap / What's Next (+3 more)
-
 ### Community 22 - "Outpace — Agentic SDR"
-Cohesion: 0.17
-Nodes (11): Architecture, Current Status, Demo / Screenshots, Key Features, Outpace — Agentic SDR, Overview, Roadmap: Three Development Phases, Roadmap / What's Next (+3 more)
+Cohesion: 0.13
+Nodes (14): Any server with Docker (VPS, home server, Railway, Fly…), Architecture, Current Status, Demo / Screenshots, Deployment, Email setup, Key Features, Outpace — Agentic SDR (+6 more)
 
 ### Community 23 - "Brainstorming Ideas Into Designs"
 Cohesion: 0.25
@@ -151,33 +159,25 @@ Nodes (6): Design principles, Frontend Design, Ground it in the subject, More on
 Cohesion: 0.50
 Nodes (3): Expanding the ESLint configuration, React Compiler, React + Vite
 
-### Community 26 - "React + Vite"
-Cohesion: 0.50
-Nodes (3): Expanding the ESLint configuration, React Compiler, React + Vite
-
-### Community 27 - "dependencies"
-Cohesion: 0.50
-Nodes (3): dependencies, lucide-react, lucide-react
-
 ## Knowledge Gaps
-- **164 isolated node(s):** `crypto`, `http`, `fs`, `path`, `OPCODES` (+159 more)
+- **133 isolated node(s):** `crypto`, `http`, `fs`, `path`, `OPCODES` (+128 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `Message` connect `api.py` to `jobs.py`, `test_api.py`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+- **Why does `utcnow()` connect `jobs.py` to `api.py`, `test_api.py`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `session_scope()` connect `jobs.py` to `api.py`, `test_api.py`?**
+  _High betweenness centrality (0.008) - this node is a cross-community bridge._
+- **Are the 11 inferred relationships involving `Message` (e.g. with `AccountPatch` and `AccountsIn`) actually correct?**
+  _`Message` has 11 INFERRED edges - model-reasoned connections that need verification._
+- **Are the 11 inferred relationships involving `Account` (e.g. with `AccountPatch` and `AccountsIn`) actually correct?**
+  _`Account` has 11 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `crypto`, `http`, `fs` to the rest of the system?**
-  _164 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _133 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `server.cjs` be split into smaller, more focused modules?**
   _Cohesion score 0.060496067755595885 - nodes in this community are weakly interconnected._
-- **Should `frontend/src/App.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.10034013605442177 - nodes in this community are weakly interconnected._
-- **Should `devDependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
-- **Should `Outpace-remove-claude-1784783014/frontend/src/pages/CadencePage.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.1349206349206349 - nodes in this community are weakly interconnected._
-- **Should `Codebase Design` be split into smaller, more focused modules?**
-  _Cohesion score 0.08695652173913043 - nodes in this community are weakly interconnected._
-- **Should `Visual Companion Guide` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
